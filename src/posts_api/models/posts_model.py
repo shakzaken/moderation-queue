@@ -12,3 +12,5 @@ class PostCreate(BaseModel):
     body: str
     tags: List[str] = None
 
+
+

@@ -2,10 +2,11 @@ from src.posts_api.repositories.posts_repository import PostRepository
 from src.posts_api.services.posts_service import PostService
 from src.posts_api.services.auth_service import AuthService
 from src.posts_api.services.users_service import UsersService
+from src.posts_api.repositories.users_repository import UsersRepository
 from fastapi import Depends, HTTPException, status, Request
 import motor.motor_asyncio
 
-from src.posts_api.deps.auth import get_current_user
+
 
 SECRET_KEY = "your_secret_key_here"  # Use the same key as in AuthService
 ALGORITHM = "HS256"

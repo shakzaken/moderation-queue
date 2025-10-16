@@ -6,6 +6,7 @@ class PostModel(BaseModel):
     title: str
     body: str
     tags : List[str]
+    user_id: str
 
 class PostCreate(BaseModel):
     title: str

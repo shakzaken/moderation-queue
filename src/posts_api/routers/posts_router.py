@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends
+
+from src.posts_api.deps.auth import get_current_user
 from src.posts_api.deps.deps import get_post_service
 from src.posts_api.models.posts_model import PostCreate
+from src.posts_api.models.user_model import UserModel
 
 router = APIRouter()
 
@@ -15,8 +18,9 @@ async def get_post(post_id: str, posts_service = Depends(get_post_service)):
 
 
 @router.post("/")
-async def create_post(post: PostCreate, posts_service = Depends(get_post_service)):
-    created_post = await posts_service.create_post(post)
+async def create_post(post: PostCreate,current_user: UserModel = Depends(get_current_user),
+                      posts_service = Depends(get_post_service)):
+    created_post = await posts_service.create_post(post, current_user.id)
     return created_post
 
 

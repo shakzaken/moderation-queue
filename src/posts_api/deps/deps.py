@@ -1,8 +1,11 @@
 from src.posts_api.repositories.posts_repository import PostRepository
+from src.posts_api.services.comments_service import CommentsService
 from src.posts_api.services.posts_service import PostService
 from src.posts_api.services.auth_service import AuthService
 from src.posts_api.services.users_service import UsersService
 from src.posts_api.repositories.users_repository import UsersRepository
+from src.posts_api.repositories.comments_repository import CommentsRepository
+
 from fastapi import Depends, HTTPException, status, Request
 import motor.motor_asyncio
 
@@ -33,6 +36,12 @@ def get_auth_service():
 def get_users_service(repository: UsersRepository = Depends(get_users_repository), auth_service: AuthService = Depends(get_auth_service)):
     return UsersService(repository, auth_service)
 
+
+def get_comments_repository():
+    return CommentsRepository()
+
+def get_comments_service(repository: CommentsRepository = Depends(get_comments_repository)):
+    return CommentsService(repository)
 
 MONGO_URI = "mongodb://localhost:27017"
 DB_NAME = "modqueue"

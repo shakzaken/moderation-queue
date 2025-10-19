@@ -40,7 +40,8 @@ class PostRepository:
         return updated_post
 
     async def delete_post(self, post_id: str) -> bool:
-        result = await self.collection.delete_one({"_id": post_id})
+        post_objid = ObjectId(post_id)
+        result = await self.collection.delete_one({"_id": post_objid})
         return result.deleted_count == 1
 
     def __convert_post_doc_to_model(self, post_doc: Dict) -> PostModel:

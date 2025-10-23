@@ -2,7 +2,7 @@ from enum import StrEnum
 from typing import TypedDict
 
 from bson import ObjectId
-from pydantic import BaseModel, Field, validator, field_validator
+from pydantic import BaseModel, field_validator
 
 
 class CommentStatus(StrEnum):
@@ -26,22 +26,15 @@ class CommentQueueDict(BaseModel):
 
     @field_validator("id", "post_id", "user_id")
     def mongoid_validation(cls, objid: str) -> str:
-        try:
-            ObjectId(objid)
-        except Exception:
+        if not ObjectId.is_valid(objid):
             raise ValueError("must be a valid MongoDB objectId hex string")
         return objid
 
     @field_validator("status")
-    def validate_status(cls,val: str):
-        try:
-            CommentStatus(val)
-        except Exception:
-            raise ValueError("status is invalid")
+    def validate_status(cls, val: str):
+        # CommentStatus already raises ValueError if invalid
+        CommentStatus(val)
         return val
-
-
-
 
 
 class CommentModel(BaseModel):
@@ -51,28 +44,25 @@ class CommentModel(BaseModel):
     content: str
     status: CommentStatus
 
-
-
-
-    def to_mongo(self) -> CommentMongoDict:
-
-        return CommentMongoDict(
-            id= ObjectId(self.id),
-            post_id= ObjectId(self.post_id),
-            user_id= ObjectId(self.user_id),
-            content = self.content,
-            status = self.status
-        )
-        return comment_dict
+    def to_mongo(self) -> dict:
+        """Convert to MongoDB document dict (not TypedDict which can't be instantiated)."""
+        return {
+            "_id": ObjectId(self.id),
+            "post_id": ObjectId(self.post_id),
+            "user_id": ObjectId(self.user_id),
+            "content": self.content,
+            "status": self.status.value  # Convert enum to string
+        }
 
     @classmethod
-    def from_mongo_dict(cls,mongo_dict: CommentMongoDict) -> "CommentModel":
+    def from_mongo_dict(cls, mongo_dict: dict) -> "CommentModel":
+        """Create CommentModel from MongoDB document."""
         return cls(
-            id= str(mongo_dict["id"]),
-            post_id= str(mongo_dict["post_id"]),
-            user_id= str(mongo_dict["user_id"]),
-            status = CommentStatus(mongo_dict["status"]),
-            content = mongo_dict["content"],
+            id=str(mongo_dict["_id"]),
+            post_id=str(mongo_dict["post_id"]),
+            user_id=str(mongo_dict["user_id"]),
+            status=CommentStatus(mongo_dict["status"]),
+            content=mongo_dict["content"],
         )
 
 

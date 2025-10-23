@@ -1,18 +1,22 @@
 import logging
 from fastapi import HTTPException
 
-from src.posts_api.models.comment_model import CommentCreate
+from src.common.comment_model import CommentCreate
+from src.posts_api.queue.comments_producer import CommentsProducer
 from src.posts_api.repositories.comments_repository import CommentsRepository
 
 logger = logging.getLogger(__name__)
 
 class CommentsService:
-    def __init__(self, comments_repository):
+    def __init__(self, comments_repository: CommentsRepository,comments_producer: CommentsProducer):
         self.comments_repository : CommentsRepository = comments_repository
+        self.comments_producer: CommentsProducer = comments_producer
 
     async def add_comment(self, post_id, user_id, comment_create: CommentCreate):
         try:
-            return await self.comments_repository.add_comment(post_id, user_id, comment_create)
+            comment = await self.comments_repository.add_comment(post_id, user_id, comment_create)
+            await self.comments_producer.comment_created(comment)
+            return comment
         except Exception as e:
             logger.exception(f"Error adding comment: {e}")
             raise HTTPException(status_code=500, detail="Failed to add comment")

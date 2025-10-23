@@ -3,7 +3,7 @@ from fastapi.params import Depends
 
 from src.posts_api.deps.auth import get_current_user
 from src.posts_api.deps.deps import get_comments_service
-from src.posts_api.models.comment_model import CommentCreate
+from src.common.comment_model import CommentCreate
 from src.posts_api.models.user_model import UserModel
 from src.posts_api.services.comments_service import CommentsService
 

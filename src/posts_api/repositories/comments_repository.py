@@ -1,7 +1,7 @@
 from bson import ObjectId
 
 from src.posts_api.db.database import db
-from src.posts_api.models.comment_model import CommentCreate, CommentModel, CommentStatus
+from src.common.comment_model import CommentCreate, CommentModel, CommentStatus
 
 
 class CommentsRepository:

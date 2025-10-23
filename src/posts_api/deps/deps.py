@@ -1,3 +1,5 @@
+from src.posts_api.deps.queue import get_comments_producer
+from src.posts_api.queue.comments_producer import CommentsProducer
 from src.posts_api.repositories.posts_repository import PostRepository
 from src.posts_api.services.comments_service import CommentsService
 from src.posts_api.services.posts_service import PostService
@@ -40,8 +42,9 @@ def get_users_service(repository: UsersRepository = Depends(get_users_repository
 def get_comments_repository():
     return CommentsRepository()
 
-def get_comments_service(repository: CommentsRepository = Depends(get_comments_repository)):
-    return CommentsService(repository)
+def get_comments_service(repository: CommentsRepository = Depends(get_comments_repository),
+                         comments_producer: CommentsProducer = Depends(get_comments_producer)):
+    return CommentsService(repository,comments_producer)
 
 MONGO_URI = "mongodb://localhost:27017"
 DB_NAME = "modqueue"
